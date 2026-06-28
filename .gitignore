@@ -1,0 +1,22 @@
+# Python Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python Cache & Compiled Files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Authentication & Session Cache
+# (Contains sensitive cookies/tokens from manual Google logins)
+auth/
+
+# Output folders
+logs/
+screenshots/
+
+# Excel Temporary files (created by Microsoft Excel when open)
+~$*.xlsx
+~$*.xls

@@ -1,0 +1,482 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.gov-banner{background:#1a3a6c;color:#fff;padding:10px 20px;display:flex;align-items:center;gap:14px;font-size:13px}
+.gov-banner .emblem{width:40px;height:40px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gov-banner .emblem svg{width:28px;height:28px}
+.gov-banner .title{font-size:15px;font-weight:500;letter-spacing:0.3px}
+.gov-banner .subtitle{font-size:11px;color:#aac4f0;margin-top:2px}
+.orange-bar{height:5px;background:linear-gradient(to right,#ff671f,#ffffff,#046a38)}
+.page-title-bar{background:#f5f0e8;border-bottom:1px solid #d4b896;padding:10px 20px}
+.page-title-bar h2{font-size:14px;font-weight:500;color:#333;letter-spacing:0.2px}
+.page-title-bar p{font-size:11px;color:#666;margin-top:2px}
+.form-wrap{background:#fff;margin:16px auto;max-width:660px;padding:0 0 20px}
+.section-head{background:#1a3a6c;color:#fff;padding:7px 14px;font-size:12px;font-weight:500;letter-spacing:0.3px;text-transform:uppercase;margin-bottom:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.field{padding:10px 14px;border-bottom:0.5px solid #e8e0d0}
+.field.full{grid-column:1/-1}
+.field label{display:block;font-size:11px;color:#555;margin-bottom:4px;font-weight:500}
+.field label .req{color:#c0392b;margin-left:2px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #b0a090;border-radius:3px;padding:7px 10px;font-size:13px;font-family:var(--font-sans);background:#fffdf8;color:#222;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#1a3a6c;box-shadow:0 0 0 2px rgba(26,58,108,0.12)}
+.field select{cursor:pointer}
+.field textarea{resize:vertical;min-height:60px}
+.radio-group{display:flex;gap:16px;margin-top:4px}
+.radio-label{display:flex;align-items:center;gap:6px;font-size:13px;color:#333;cursor:pointer}
+.radio-label input[type=radio]{width:15px;height:15px;accent-color:#1a3a6c;cursor:pointer}
+.upload-box{border:1.5px dashed #b0a090;border-radius:4px;background:#fffdf8;padding:14px;text-align:center;cursor:pointer;position:relative;transition:border-color 0.2s}
+.upload-box:hover{border-color:#1a3a6c;background:#f0f4fc}
+.upload-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-box i{font-size:28px;color:#1a3a6c;display:block;margin-bottom:6px}
+.upload-box p{font-size:12px;color:#555;margin:0}
+.upload-box .hint{font-size:10px;color:#888;margin-top:3px}
+.upload-preview{display:none;align-items:center;gap:8px;margin-top:8px;background:#eef3ff;border-radius:3px;padding:6px 10px;font-size:12px;color:#1a3a6c}
+.upload-preview i{font-size:16px}
+.land-row{display:flex;gap:8px;align-items:flex-end}
+.land-row input{flex:1}
+.land-row select{width:90px}
+.submit-bar{background:#f5f0e8;border-top:1px solid #d4b896;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.submit-bar .note{font-size:11px;color:#666}
+.btn-submit{background:#1a3a6c;color:#fff;border:none;padding:10px 26px;font-size:13px;border-radius:3px;cursor:pointer;font-weight:500;letter-spacing:0.3px;transition:background 0.2s}
+.btn-submit:hover{background:#0f2650}
+.btn-reset{background:#fff;color:#1a3a6c;border:1px solid #1a3a6c;padding:10px 18px;font-size:13px;border-radius:3px;cursor:pointer;margin-right:8px}
+.form-id{font-size:10px;color:#888;padding:8px 14px;text-align:right;border-top:0.5px solid #e8e0d0}
+.success-msg{display:none;background:#e8f5e9;border:1px solid #66bb6a;border-radius:4px;padding:14px;margin:16px 14px;font-size:13px;color:#2e7d32;text-align:center}
+.success-msg i{font-size:20px;display:block;margin-bottom:6px}
+
+/* Modal Popup Styles */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-content {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  width: 90%;
+  max-width: 500px;
+  padding: 24px;
+  animation: modalSlide 0.3s ease;
+  border-top: 6px solid #1a3a6c;
+}
+@keyframes modalSlide {
+  from { transform: translateY(-30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #2e7d32;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+}
+.modal-header i { font-size: 26px; }
+.modal-header h3 { font-size: 18px; font-weight: 600; }
+.modal-body {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.6;
+}
+.modal-summary-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 0.5px solid #eee;
+}
+.modal-summary-item:last-child { border-bottom: none; }
+.modal-summary-item span.label { color: #555; font-weight: 600; }
+.modal-summary-item span.val { color: #111; font-weight: 600; text-align: right; word-break: break-all; max-width: 60%; }
+.modal-footer {
+  margin-top: 20px;
+  text-align: right;
+  border-top: 1px solid #eee;
+  padding-top: 14px;
+}
+.modal-footer button {
+  background: #1a3a6c;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+.modal-footer button:hover {
+  background: #0f2650;
+}
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.30.0/dist/tabler-icons.min.css"/>
+
+<div style="border:1px solid #c8b898;font-family:var(--font-sans)">
+
+  <div class="gov-banner">
+    <div class="emblem">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" stroke="#1a3a6c" stroke-width="2" fill="#fff"/>
+        <circle cx="20" cy="20" r="10" stroke="#1a3a6c" stroke-width="1.5" fill="none"/>
+        <circle cx="20" cy="20" r="3" fill="#1a3a6c"/>
+        <line x1="20" y1="2" x2="20" y2="10" stroke="#1a3a6c" stroke-width="1.5"/>
+        <line x1="20" y1="30" x2="20" y2="38" stroke="#1a3a6c" stroke-width="1.5"/>
+        <line x1="2" y1="20" x2="10" y2="20" stroke="#1a3a6c" stroke-width="1.5"/>
+        <line x1="30" y1="20" x2="38" y2="20" stroke="#1a3a6c" stroke-width="1.5"/>
+        <line x1="6.3" y1="6.3" x2="12" y2="12" stroke="#1a3a6c" stroke-width="1.2"/>
+        <line x1="28" y1="28" x2="33.7" y2="33.7" stroke="#1a3a6c" stroke-width="1.2"/>
+        <line x1="33.7" y1="6.3" x2="28" y2="12" stroke="#1a3a6c" stroke-width="1.2"/>
+        <line x1="12" y1="28" x2="6.3" y2="33.7" stroke="#1a3a6c" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <div>
+      <div class="title">Government of India — Ministry of Land Resources</div>
+      <div class="subtitle">Department of Land Records &amp; Registration | भूमि अभिलेख एवं पंजीकरण विभाग</div>
+    </div>
+  </div>
+
+  <div class="orange-bar"></div>
+
+  <div class="page-title-bar">
+    <h2>Land Ownership Registration Form — Form LR-07</h2>
+    <p>For registering individual land ownership details. Mandatory fields are marked with <span style="color:#c0392b">*</span>. All information is subject to verification.</p>
+  </div>
+
+  <div class="form-wrap">
+
+    <div id="successMsg" class="success-msg">
+      <i class="ti ti-circle-check"></i>
+      Form submitted successfully! Reference No: <strong id="refNo"></strong>
+    </div>
+
+    <div class="section-head">Section A — Personal Information</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Full Name (as per Aadhaar) <span class="req">*</span></label>
+        <input type="text" id="fullName" name="fullName" placeholder="Enter full name" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label>Father / Husband Name <span class="req">*</span></label>
+        <input type="text" id="fatherName" name="fatherName" placeholder="Enter name" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label>Date of Birth <span class="req">*</span></label>
+        <input type="date" id="dob" name="dob"/>
+      </div>
+      <div class="field">
+        <label>Age (in years) <span class="req">*</span></label>
+        <input type="number" id="age" name="age" placeholder="e.g. 35" min="18" max="120"/>
+      </div>
+      <div class="field">
+        <label>Gender <span class="req">*</span></label>
+        <select id="gender" name="gender">
+          <option value="">— Select —</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Transgender</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Marital Status <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-label"><input type="radio" name="marital" value="Married" id="married"/> Married</label>
+          <label class="radio-label"><input type="radio" name="marital" value="Unmarried" id="unmarried"/> Unmarried</label>
+          <label class="radio-label"><input type="radio" name="marital" value="Widowed" id="widowed"/> Widowed</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Mobile Number <span class="req">*</span></label>
+        <input type="tel" id="mobile" name="mobile" placeholder="+91 XXXXXXXXXX" maxlength="13"/>
+      </div>
+      <div class="field">
+        <label>Aadhaar Number <span class="req">*</span></label>
+        <input type="text" id="aadhaar" name="aadhaar" placeholder="XXXX XXXX XXXX" maxlength="14"/>
+      </div>
+      <div class="field full">
+        <label>Permanent Address <span class="req">*</span></label>
+        <textarea id="address" name="address" placeholder="House No., Street, Village/Town, District, State, PIN Code"></textarea>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top:12px">Section B — Land Ownership Details</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Number of Land Parcels Owned <span class="req">*</span></label>
+        <input type="number" id="landCount" name="landCount" placeholder="e.g. 3" min="0"/>
+      </div>
+      <div class="field">
+        <label>Total Land Area <span class="req">*</span></label>
+        <div class="land-row">
+          <input type="number" id="landArea" name="landArea" placeholder="e.g. 5.50" step="0.01" min="0"/>
+          <select id="landUnit" name="landUnit">
+            <option>Acres</option>
+            <option>Hectares</option>
+            <option>Bigha</option>
+            <option>Guntha</option>
+            <option>Sq. Meter</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Land Type <span class="req">*</span></label>
+        <select id="landType" name="landType">
+          <option value="">— Select —</option>
+          <option>Agricultural</option>
+          <option>Residential</option>
+          <option>Commercial</option>
+          <option>Industrial</option>
+          <option>Forest</option>
+          <option>Mixed Use</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Survey / Khasra Number</label>
+        <input type="text" id="khasra" name="khasra" placeholder="e.g. 123/4A"/>
+      </div>
+      <div class="field">
+        <label>State <span class="req">*</span></label>
+        <select id="state" name="state">
+          <option value="">— Select State —</option>
+          <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option>
+          <option>Chhattisgarh</option><option>Delhi</option><option>Goa</option>
+          <option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option>
+          <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option>
+          <option>Madhya Pradesh</option><option>Maharashtra</option><option>Odisha</option>
+          <option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option>
+          <option>Telangana</option><option>Uttar Pradesh</option><option>Uttarakhand</option>
+          <option>West Bengal</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>District <span class="req">*</span></label>
+        <input type="text" id="district" name="district" placeholder="Enter district name"/>
+      </div>
+      <div class="field full">
+        <label>Land Location / Village Name <span class="req">*</span></label>
+        <input type="text" id="village" name="village" placeholder="Village / Mouza / Locality name"/>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top:12px">Section C — Document Upload</div>
+    <div class="form-grid">
+      <div class="field full">
+        <label>Upload Aadhaar Card (Front &amp; Back) <span class="req">*</span></label>
+        <div class="upload-box" id="aadhaarUploadBox">
+          <input type="file" id="aadhaarFile" name="aadhaarFile" accept="image/*,.pdf" onchange="previewFile(this,'aadhaarPreview','aadhaarName')"/>
+          <i class="ti ti-id-badge-2" aria-hidden="true"></i>
+          <p>Click to upload or drag and drop</p>
+          <div class="hint">Accepted: JPG, PNG, PDF — Max size 2 MB</div>
+        </div>
+        <div class="upload-preview" id="aadhaarPreview">
+          <i class="ti ti-file-check" aria-hidden="true"></i>
+          <span id="aadhaarName"></span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Upload Land Title / Patta Document</label>
+        <div class="upload-box">
+          <input type="file" id="pattaFile" name="pattaFile" accept="image/*,.pdf" onchange="previewFile(this,'pattaPreview','pattaName')"/>
+          <i class="ti ti-file-certificate" aria-hidden="true"></i>
+          <p>Click to upload</p>
+          <div class="hint">JPG, PNG, PDF — Max 5 MB</div>
+        </div>
+        <div class="upload-preview" id="pattaPreview">
+          <i class="ti ti-file-check" aria-hidden="true"></i>
+          <span id="pattaName"></span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Upload Passport Size Photograph</label>
+        <div class="upload-box">
+          <input type="file" id="photoFile" name="photoFile" accept="image/*" onchange="previewFile(this,'photoPreview','photoName')"/>
+          <i class="ti ti-user-circle" aria-hidden="true"></i>
+          <p>Click to upload</p>
+          <div class="hint">JPG, PNG — Max 1 MB</div>
+        </div>
+        <div class="upload-preview" id="photoPreview">
+          <i class="ti ti-file-check" aria-hidden="true"></i>
+          <span id="photoName"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top:12px">Section D — Declaration</div>
+    <div class="form-grid">
+      <div class="field full">
+        <label class="radio-label" style="font-size:12px;gap:8px;line-height:1.5">
+          <input type="checkbox" id="declaration" name="declaration" style="width:15px;height:15px;accent-color:#1a3a6c;flex-shrink:0"/>
+          I hereby declare that all information furnished above is true and correct to the best of my knowledge and belief. I understand that furnishing false information is an offence punishable under relevant laws.
+        </label>
+      </div>
+    </div>
+
+    <div class="submit-bar">
+      <div class="note"><i class="ti ti-shield-lock" style="font-size:14px;vertical-align:-2px" aria-hidden="true"></i> Secured with 256-bit encryption &nbsp;|&nbsp; Form ID: LR-07/2026</div>
+      <div>
+        <button class="btn-reset" type="button" onclick="resetForm()">Reset</button>
+        <button class="btn-submit" type="button" onclick="submitForm()">Submit Application</button>
+      </div>
+    </div>
+
+    <div class="form-id">
+      Application Reference will be generated upon submission &nbsp;|&nbsp;
+      For help: 1800-XXX-XXXX (Toll Free) &nbsp;|&nbsp;
+      helpdesk@landrecords.gov.in
+    </div>
+</div>
+
+</div>
+
+<!-- Centered Demo Popup Modal for Client Review -->
+<div id="demoModal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <i class="ti ti-circle-check"></i>
+      <h3>Application Submitted Successfully</h3>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom: 12px; color: #555;">The following details have been successfully processed and submitted for land ownership registration:</p>
+      
+      <div class="modal-summary-item">
+        <span class="label">Reference No:</span>
+        <span class="val" id="sumRefNo" style="color: #2e7d32; font-size: 14px;"></span>
+      </div>
+      <div class="modal-summary-item">
+        <span class="label">Full Name:</span>
+        <span class="val" id="sumFullName"></span>
+      </div>
+      <div class="modal-summary-item">
+        <span class="label">Aadhaar Number:</span>
+        <span class="val" id="sumAadhaar"></span>
+      </div>
+      <div class="modal-summary-item">
+        <span class="label">Land Area:</span>
+        <span class="val" id="sumLandArea"></span>
+      </div>
+      <div class="modal-summary-item">
+        <span class="label">State &amp; District:</span>
+        <span class="val" id="sumStateDistrict"></span>
+      </div>
+      <div class="modal-summary-item">
+        <span class="label">Aadhaar Doc:</span>
+        <span class="val" id="sumAadhaarFile" style="font-size: 11px; font-style: italic; color: #1a3a6c;"></span>
+      </div>
+
+      <!-- Document & Photo Previews for Client Demo -->
+      <div style="display: flex; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #eee; justify-content: center;">
+        <div style="text-align: center;">
+          <span class="label" style="display: block; font-size: 10px; color: #777; margin-bottom: 4px; font-weight: 600; text-transform: uppercase;">Aadhaar Document</span>
+          <img id="sumAadhaarImg" style="width: 140px; height: 90px; object-fit: cover; border: 1.5px solid #b0a090; border-radius: 4px; background: #fffdf8;" src="" alt="Aadhaar Preview"/>
+        </div>
+        <div style="text-align: center;">
+          <span class="label" style="display: block; font-size: 10px; color: #777; margin-bottom: 4px; font-weight: 600; text-transform: uppercase;">Passport Photo</span>
+          <img id="sumPhotoImg" style="width: 90px; height: 90px; object-fit: cover; border: 1.5px solid #b0a090; border-radius: 4px; background: #fffdf8;" src="" alt="Photo Preview"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" onclick="closeModal()">Close &amp; Continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function previewFile(input, previewId, nameId) {
+  const preview = document.getElementById(previewId);
+  const nameEl = document.getElementById(nameId);
+  if (input.files && input.files[0]) {
+    nameEl.textContent = input.files[0].name;
+    preview.style.display = 'flex';
+  }
+}
+
+document.getElementById('dob').addEventListener('change', function() {
+  const dob = new Date(this.value);
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+  if (age >= 0) document.getElementById('age').value = age;
+});
+
+document.getElementById('aadhaar').addEventListener('input', function() {
+  let v = this.value.replace(/\D/g, '').substring(0, 12);
+  this.value = v.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
+});
+
+function resetForm() {
+  document.querySelectorAll('input:not([type=radio]):not([type=checkbox]), select, textarea').forEach(el => el.value = '');
+  document.querySelectorAll('input[type=radio]').forEach(el => el.checked = false);
+  document.getElementById('declaration').checked = false;
+  document.querySelectorAll('.upload-preview').forEach(el => el.style.display = 'none');
+  document.getElementById('successMsg').style.display = 'none';
+}
+
+function submitForm() {
+  const required = ['fullName','fatherName','dob','age','gender','mobile','aadhaar','address','landCount','landArea','landType','state','district','village'];
+  let missing = required.filter(id => !document.getElementById(id).value.trim());
+  const marital = document.querySelector('input[name=marital]:checked');
+  if (!marital) missing.push('marital status');
+  if (!document.getElementById('declaration').checked) missing.push('declaration');
+  const aadhaarFile = document.getElementById('aadhaarFile');
+  if (!aadhaarFile.files || !aadhaarFile.files[0]) missing.push('Aadhaar upload');
+
+  if (missing.length) {
+    alert('Please fill all required fields.\nMissing: ' + missing.join(', '));
+    return;
+  }
+
+  const ref = 'LR' + Date.now().toString().slice(-8);
+  document.getElementById('refNo').textContent = ref;
+  document.getElementById('successMsg').style.display = 'block';
+  document.getElementById('successMsg').scrollIntoView();
+
+  // Populate summary details in the modal
+  document.getElementById('sumRefNo').textContent = ref;
+  document.getElementById('sumFullName').textContent = document.getElementById('fullName').value;
+  document.getElementById('sumAadhaar').textContent = document.getElementById('aadhaar').value;
+  document.getElementById('sumLandArea').textContent = document.getElementById('landArea').value + ' ' + document.getElementById('landUnit').value;
+  document.getElementById('sumStateDistrict').textContent = document.getElementById('state').value + ', ' + document.getElementById('district').value;
+
+  // Set file names and image previews using object URLs
+  const aadhaarFileEl = document.getElementById('aadhaarFile');
+  if (aadhaarFileEl.files && aadhaarFileEl.files[0]) {
+    const file = aadhaarFileEl.files[0];
+    document.getElementById('sumAadhaarFile').textContent = file.name;
+    const isImage = file.type.startsWith('image/') || /\.(bmp|png|jpg|jpeg)$/i.test(file.name);
+    if (isImage) {
+      document.getElementById('sumAadhaarImg').src = URL.createObjectURL(file);
+      document.getElementById('sumAadhaarImg').style.display = 'block';
+    } else {
+      document.getElementById('sumAadhaarImg').style.display = 'none';
+    }
+  } else {
+    document.getElementById('sumAadhaarFile').textContent = 'No file uploaded';
+    document.getElementById('sumAadhaarImg').style.display = 'none';
+  }
+
+  const photoFileEl = document.getElementById('photoFile');
+  if (photoFileEl.files && photoFileEl.files[0]) {
+    const file = photoFileEl.files[0];
+    document.getElementById('sumPhotoImg').src = URL.createObjectURL(file);
+    document.getElementById('sumPhotoImg').style.display = 'block';
+  } else {
+    document.getElementById('sumPhotoImg').style.display = 'none';
+  }
+
+  // Display the centered demo modal
+  document.getElementById('demoModal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('demoModal').style.display = 'none';
+}
+</script>
